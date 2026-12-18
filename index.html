@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>우리 역사 마을 · 5학년 2학기 사회</title>
+<meta name="description" content="5학년 2학기 사회 역사 게임 모음과 역사 마을 퀴즈 산책">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%AF%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="modulepreload" href="games-data.js">
+<style>
+  :root{
+    --cream:#fdf6e3; --navy:#1f2a44; --yellow:#f2c14e; --yellow-d:#e0a92c;
+    --sub:#4a5168; --grass:#6ab04c; --ok:#2f7a3f; --no:#b8432f;
+    --round:'Jua','Noto Sans KR',sans-serif;
+    --mono:ui-monospace,'Cascadia Mono','Consolas','D2Coding',monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{overflow-x:hidden}
+  body{font-family:'Noto Sans KR',sans-serif;color:var(--navy);background:var(--cream);line-height:1.6}
+  body.in-walk{overflow:hidden}
+  [hidden]{display:none !important}
+  a{color:inherit}
+  :focus-visible{outline:4px solid var(--yellow);outline-offset:2px;box-shadow:0 0 0 7px var(--navy)}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .label{font:700 12px var(--mono);letter-spacing:.12em;text-transform:uppercase}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:8px 24px;
+    font:inherit;font-weight:900;font-size:17px;color:var(--navy);text-decoration:none;cursor:pointer;
+    background:var(--yellow);border:3px solid var(--navy);border-radius:12px;box-shadow:0 4px 0 var(--navy);
+    transition:transform .1s,box-shadow .1s}
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--navy)}
+  .btn.ghost{background:#fff}
+  .btn.small{min-height:44px;padding:8px 16px;font-size:15px}
+  @media (hover:hover){ .btn:hover{background:var(--yellow-d)} .btn.ghost:hover{background:#f3e6c4} }
+
+  /* ================= 첫 화면: 탭 + 게임 목록 ================= */
+  .top{background:var(--cream);border-bottom:4px solid var(--navy)}
+  .top .wrap{display:flex;flex-direction:column;align-items:center;gap:16px;padding-top:32px;padding-bottom:24px;text-align:center}
+  .top h1{font-family:var(--round);font-weight:400;font-size:clamp(32px,5vw,48px);line-height:1.2}
+  .top p{color:var(--sub);font-size:17px}
+  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:0;width:min(560px,100%);border:4px solid var(--navy);border-radius:16px;
+    overflow:hidden;box-shadow:0 6px 0 var(--navy);background:#fff}
+  .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:88px;padding:8px 16px;
+    font-family:var(--round);font-size:24px;color:var(--navy);text-decoration:none;background:#fff;border:0;cursor:pointer}
+  .tab + .tab{border-left:4px solid var(--navy)}
+  .tab small{font-family:'Noto Sans KR',sans-serif;font-size:14px;font-weight:700;color:var(--sub)}
+  .tab[aria-current="page"]{background:var(--yellow)}
+  .tab[aria-current="page"] small{color:var(--navy)}
+  @media (hover:hover){ .tab:not([aria-current]):hover{background:#f3e6c4} }
+
+  .wrap{max-width:1136px;margin:0 auto;padding:0 24px}
+  .tools{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding:32px 0 8px}
+  .search{flex:1 1 320px}
+  .search input{width:100%;font:inherit;font-size:17px;min-height:56px;padding:8px 24px;border:3px solid var(--navy);border-radius:16px;background:#fff;color:var(--navy)}
+  .tools select{font:inherit;min-height:48px;padding:8px;border-radius:12px;border:3px solid var(--navy);background:#fff;color:var(--navy)}
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:16px 0 8px;scrollbar-width:thin}
+  .chip{flex:0 0 auto;font:inherit;font-weight:700;font-size:15px;min-height:44px;padding:8px 16px;border-radius:999px;
+    border:3px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer}
+  .chip.on{background:var(--navy);color:var(--cream)}
+  .chip small{font-weight:400;margin-left:4px}
+  .count{color:var(--sub);margin:8px 0 24px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(272px,1fr));gap:24px;padding-bottom:64px}
+  .card{background:#fff;border:3px solid var(--navy);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 6px 0 var(--navy)}
+  .thumb{position:relative;aspect-ratio:16/9;background:#e9dcbc;border-bottom:3px solid var(--navy)}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .new{position:absolute;top:8px;left:8px;background:var(--no);color:#fff;font:900 12px var(--mono);padding:4px 8px;border-radius:999px;letter-spacing:.08em}
+  .body{padding:16px;display:flex;flex-direction:column;gap:8px;flex:1}
+  .meta{font-size:14px;font-weight:700;color:var(--sub)}
+  .card h3{font-family:var(--round);font-weight:400;font-size:24px;line-height:1.25}
+  .desc{font-size:15px;color:var(--sub);flex:1}
+  .btns{display:flex;gap:8px;margin-top:8px}
+  .btns .btn{flex:1;padding:8px;white-space:nowrap}
+  .empty{grid-column:1/-1;text-align:center;padding:64px 0;color:var(--sub)}
+  footer{text-align:center;color:var(--sub);font-size:14px;padding:24px 0 48px;border-top:3px solid var(--navy)}
+  @media (max-width:767px){
+    .wrap{padding:0 16px} .top .wrap{padding-top:24px}
+    .tab{min-height:80px;font-size:22px} .grid{gap:16px}
+  }
+
+  /* ================= 역사 산책: 역사 마을 ================= */
+  .walk{position:fixed;inset:0;overflow:hidden;
+    background:var(--grass) repeating-linear-gradient(45deg,#62a845 0 6px,transparent 6px 16px)}
+  #vcanvas{position:absolute;left:0;top:0;display:block;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none;cursor:pointer}
+  #vcanvas:focus-visible{outline:4px solid var(--yellow);outline-offset:-8px;box-shadow:none}
+  .w-back{position:absolute;top:16px;left:16px;z-index:3}
+  .hud{position:absolute;top:16px;left:50%;z-index:3;transform:translateX(-50%);display:flex;gap:8px;align-items:center}
+  .score{background:var(--cream);border:3px solid var(--navy);min-height:48px;display:flex;align-items:center;
+    border-radius:999px;padding:8px 16px;font-weight:900;box-shadow:0 4px 0 var(--navy);white-space:nowrap}
+  .score.bump{animation:bump .5s ease-out}
+  @keyframes bump{30%{transform:scale(1.15)}}
+  .minimap{position:absolute;top:16px;right:16px;z-index:3;background:var(--cream);border:4px solid var(--navy);
+    border-radius:12px;padding:8px;box-shadow:0 4px 0 var(--navy)}
+  .mm-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font:700 12px var(--mono);letter-spacing:.1em}
+  .mm-toggle{display:none}
+  .mm-box{position:relative;width:168px;height:120px;margin-top:8px;border:2px solid var(--navy);cursor:crosshair}
+  #mm{display:block;width:100%;height:100%;image-rendering:pixelated}
+  .mm-dot{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid var(--navy);pointer-events:none;will-change:transform}
+
+  .intro{position:absolute;left:24px;bottom:24px;z-index:4;width:min(456px,calc(100% - 48px));
+    background:var(--cream);border:4px solid var(--navy);border-radius:16px;padding:24px;box-shadow:0 8px 0 var(--navy);
+    transition:transform .3s cubic-bezier(.5,0,.75,0),opacity .3s cubic-bezier(.5,0,.75,0)}
+  .intro.gone{transform:translateY(calc(100% + 48px));opacity:0;pointer-events:none}
+  .intro h2{font-family:var(--round);font-weight:400;font-size:clamp(32px,3.4vw,40px);line-height:1.15;margin:8px 0}
+  .intro p{color:var(--sub);font-size:16px}
+  .intro .row{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-top:16px}
+  .intro .row a{font-weight:700;min-height:44px;display:inline-flex;align-items:center}
+
+  .talk{position:absolute;left:0;top:0;z-index:2;width:max-content;max-width:min(300px,calc(100vw - 32px));
+    background:var(--cream);border:3px solid var(--navy);border-radius:12px;padding:16px;box-shadow:0 4px 0 var(--navy)}
+  .talk::after{content:"";position:absolute;left:50%;bottom:-11px;width:16px;height:16px;background:var(--cream);
+    border-right:3px solid var(--navy);border-bottom:3px solid var(--navy);transform:translateX(-50%) rotate(45deg)}
+  .talk strong{font-family:var(--round);font-weight:400;font-size:20px}
+  .talk .tl{font-size:13px;font-weight:700;color:var(--sub);margin-left:8px}
+  .talk p{font-size:15px;margin:4px 0 8px}
+  .talk .key{font:700 12px var(--mono);color:var(--sub)}
+
+  .hint{position:absolute;left:50%;bottom:24px;z-index:2;transform:translateX(-50%);background:var(--navy);color:var(--cream);
+    padding:8px 16px;border-radius:999px;font-weight:700;font-size:14px;white-space:nowrap;transition:opacity .6s}
+  .hint.fade{opacity:0}
+  .nb-nav{position:absolute;left:50%;bottom:16px;z-index:5;transform:translateX(-50%);width:min(560px,calc(100% - 32px));
+    background:var(--cream);border:3px solid var(--navy);border-radius:12px;padding:16px}
+  .nb-nav:not(:focus-within){clip:rect(0 0 0 0);width:1px;height:1px;padding:0;border:0;overflow:hidden}
+  .nb-nav ul{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:8px}
+  .nb-nav button{width:100%;justify-content:flex-start}
+  @media (max-width:767px){
+    .w-back{top:8px;left:8px} .hud{top:64px;left:8px;transform:none} .score{font-size:14px;padding:4px 12px;min-height:44px}
+    .minimap{top:8px;right:8px;padding:4px 8px}
+    .mm-toggle{display:inline-flex;min-width:44px;min-height:44px;padding:0 8px;font:700 13px 'Noto Sans KR';background:var(--yellow);
+      border:2px solid var(--navy);border-radius:8px;color:var(--navy);align-items:center;justify-content:center;cursor:pointer}
+    .mm-head span{display:none}
+    .minimap:not(.open) .mm-box{display:none}
+    .intro{left:0;right:0;bottom:0;width:100%;border-radius:16px 16px 0 0;border-bottom:0;padding:24px 16px 32px;box-shadow:0 -4px 0 var(--navy)}
+    .intro h2{font-size:32px}
+    .hint{bottom:16px;font-size:13px;white-space:normal;text-align:center;width:max-content;max-width:calc(100% - 32px)}
+  }
+
+  /* ================= 퀴즈 창 ================= */
+  dialog.quiz{margin:auto;width:min(560px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;background:var(--cream);color:var(--navy);
+    border:4px solid var(--navy);border-radius:16px;box-shadow:0 8px 0 var(--navy);padding:24px}
+  dialog.quiz::backdrop{background:rgba(20,26,44,.55)}
+  dialog.quiz[open]{animation:pop .25s ease-out}
+  @keyframes pop{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+  .q-head{display:flex;align-items:center;gap:16px;padding-right:48px}
+  .q-head canvas{width:64px;height:64px;image-rendering:pixelated;background:#fff;border:3px solid var(--navy);border-radius:12px;flex:0 0 auto}
+  .q-head b{display:block;font-family:var(--round);font-weight:400;font-size:24px;line-height:1.2}
+  .q-head span{font-size:14px;font-weight:700;color:var(--sub)}
+  .q-close{position:absolute;top:16px;right:16px;width:44px;height:44px;border-radius:50%;border:3px solid var(--navy);background:#fff;
+    font:900 20px sans-serif;color:var(--navy);cursor:pointer}
+  .q-badge{display:inline-block;margin-top:24px;background:var(--navy);color:var(--cream);font-weight:900;font-size:14px;padding:4px 12px;border-radius:999px}
+  .q-text{font-size:22px;font-weight:700;line-height:1.5;margin:8px 0 24px;word-break:keep-all}
+  .q-ox{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .q-ox .btn{min-height:88px;font-size:40px;background:#fff}
+  .q-choice{display:grid;gap:8px}
+  .q-choice .btn{justify-content:flex-start;text-align:left;background:#fff;font-size:17px;min-height:56px;font-weight:700}
+  .q-choice .btn b{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:var(--navy);color:var(--cream);font-size:15px;flex:0 0 auto}
+  .q-short{display:flex;gap:8px}
+  .q-short input{flex:1;min-width:0;font:inherit;font-size:20px;min-height:56px;padding:8px 16px;border:3px solid var(--navy);border-radius:12px;background:#fff;color:var(--navy)}
+  .q-result{margin-top:24px;padding:16px;border:3px solid var(--navy);border-radius:12px;background:#fff}
+  .q-result h3{font-family:var(--round);font-weight:400;font-size:28px}
+  .q-result.ok h3{color:var(--ok)} .q-result.no h3{color:var(--no)}
+  .q-result p{margin-top:4px}
+  .q-next{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .q-next .btn{flex:1 1 160px}
+  .picked{outline:4px solid var(--navy);outline-offset:-1px}
+  .right{background:#dff1d8 !important} .wrong{background:#f8dcd5 !important}
+  .q-src{margin-top:16px;font-size:13px;color:var(--sub)}
+  .q-coin{display:inline-block;margin-left:8px;font-weight:900;color:var(--navy);background:var(--yellow);border:2px solid var(--navy);border-radius:999px;padding:0 8px;font-size:15px}
+
+  /* ================= 상점 ================= */
+  dialog.shop{width:min(720px,calc(100% - 32px))}
+  .shop-top{display:flex;align-items:center;gap:16px;padding-right:48px}
+  .shop-top canvas{width:96px;height:96px;image-rendering:pixelated;background:#e9f3dd;border:3px solid var(--navy);border-radius:12px;flex:0 0 auto}
+  .shop-top h2{font-family:var(--round);font-weight:400;font-size:28px;line-height:1.2}
+  .shop-top p{font-size:14px;color:var(--sub)}
+  .shop-top .coins{font-size:20px;font-weight:900;color:var(--navy)}
+  .slot-tabs{display:flex;gap:8px;overflow-x:auto;margin:16px 0;padding-bottom:4px}
+  .slot-tabs button{flex:0 0 auto}
+  .slot-tabs button[aria-selected="true"]{background:var(--navy);color:var(--cream)}
+  .shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px}
+  .item{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;background:#fff;border:3px solid var(--navy);border-radius:12px;text-align:center}
+  .item.on{background:#fff6d8;border-color:var(--yellow-d);box-shadow:inset 0 0 0 2px var(--yellow-d)}
+  .item canvas{width:48px;height:48px;image-rendering:pixelated}
+  .item b{font-size:15px;line-height:1.3;word-break:keep-all}
+  .item .btn{width:100%;padding:4px 8px;font-size:15px}
+  .item .btn.poor{background:#eee6d4;color:var(--sub)}
+  .shop-msg{position:sticky;top:-24px;z-index:1;min-height:24px;margin:8px -8px 0;padding:4px 8px;background:var(--cream);font-weight:700;color:var(--no)}
+  .shop-msg:empty{position:static}
+  .shop-msg.good{color:var(--ok)}
+  @media (max-width:767px){
+    .shop-top{gap:8px} .shop-top canvas{width:72px;height:72px} .shop-top h2{font-size:24px}
+    .shop-top .coins{font-size:17px} .shop-top .help{display:none}
+    .shop-grid{grid-template-columns:repeat(2,minmax(0,1fr))} .item{padding:8px 4px} .item .btn{font-size:14px;padding:4px}
+  }
+  @media (max-width:767px){ dialog.quiz{padding:16px} .q-text{font-size:20px} .q-close{top:8px;right:8px} }
+
+  .toast{position:fixed;left:50%;bottom:32px;z-index:20;transform:translate(-50%,16px);background:var(--navy);color:var(--cream);
+    padding:16px 24px;border-radius:12px;opacity:0;transition:transform .25s,opacity .25s;pointer-events:none;font-weight:700}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<!-- ============ 첫 화면: 탭 + 게임 목록 ============ -->
+<div id="home">
+  <header class="top">
+    <div class="wrap">
+      <span class="label">5학년 2학기 · 사회</span>
+      <h1>우리 역사 마을</h1>
+      <p>게임으로 배우고, 마을 사람들의 퀴즈로 다시 떠올려요</p>
+      <nav class="tabs" aria-label="메뉴">
+        <a class="tab" href="#walk">🚶 역사 산책<small>마을 사람들과 역사 퀴즈</small></a>
+        <a class="tab" href="#list" aria-current="page">🎮 게임 목록<small>수업 게임 바로 하기</small></a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap" id="listMain" tabindex="-1">
+    <div class="tools">
+      <div class="search">
+        <label class="sr" for="q">게임 찾기</label>
+        <input id="q" type="search" placeholder="게임이나 시대를 찾아보세요 (예: 고려, 3·1 운동)" autocomplete="off">
+      </div>
+      <label><span class="sr">정렬</span>
+        <select id="sort"><option value="era">시대순</option><option value="new">최신순</option></select>
+      </label>
+    </div>
+    <nav class="chips" id="eras" aria-label="시대별 보기"></nav>
+    <p class="count" id="count" aria-live="polite"></p>
+    <section class="grid" id="grid" aria-label="게임 목록"></section>
+  </main>
+  <footer>우리 역사 마을 · 수업용 게임 모음</footer>
+</div>
+
+<!-- ============ 역사 산책: 역사 마을 (#walk) ============ -->
+<div class="walk" id="walk" aria-label="역사 산책 마을" hidden>
+  <button class="btn ghost small w-back" id="toHome" type="button" aria-label="처음 화면으로 돌아가기">← 처음으로</button>
+  <div class="hud"><p class="score" id="score" aria-live="polite">🪙 엽전 0닢</p><button class="btn small" id="shopBtn" type="button">🛍️ 상점</button></div>
+
+  <section class="intro" id="intro" aria-labelledby="introTitle">
+    <span class="label">History Walk</span>
+    <h2 id="introTitle">역사 마을<br>산책하기</h2>
+    <p>마을을 걸어 다니며 머리 위에 <b>!</b>가 뜬 사람을 만나 보세요. 시대마다 다른 사람이 역사 퀴즈를 내요. 맞히면 <b>엽전</b>을 받아 상점에서 옷과 모자를 살 수 있어요.</p>
+    <div class="row">
+      <button class="btn" id="explore" type="button">산책 시작 →</button>
+      <a href="#list">게임 목록으로</a>
+    </div>
+  </section>
+
+  <canvas id="vcanvas" tabindex="0" aria-label="역사 마을 지도. 방향키나 W·A·S·D로 걷고, 마을 사람 가까이에서 Enter를 누르면 역사 퀴즈를 풀어요. Esc를 누르면 처음 화면으로 가요."></canvas>
+
+  <div class="minimap" id="minimap">
+    <div class="mm-head"><span>MAP</span>
+      <button class="mm-toggle" id="mmToggle" type="button" aria-expanded="false" aria-controls="mmBox">지도</button>
+    </div>
+    <div class="mm-box" id="mmBox" role="img" aria-label="미니맵: 흰 점이 나, 노란 점이 마을 사람이에요. 누르면 그곳으로 걸어가요.">
+      <canvas id="mm" aria-hidden="true"></canvas><span class="mm-dot" aria-hidden="true"></span>
+    </div>
+  </div>
+
+  <div class="talk" id="talk" hidden>
+    <strong id="talkName"></strong><span class="tl" id="talkLabel"></span>
+    <p id="talkText"></p>
+    <button class="btn small" id="talkBtn" type="button">퀴즈 풀기</button>
+    <span class="key" aria-hidden="true">&nbsp;Enter · Space</span>
+  </div>
+  <p class="sr" id="live" aria-live="polite"></p>
+  <p class="hint" id="hint" hidden></p>
+
+  <nav class="nb-nav" aria-label="마을 사람 바로 만나기">
+    <span class="label">마을 사람 바로 만나기</span>
+    <ul id="nbList"></ul>
+  </nav>
+</div>
+
+<!-- ============ 퀴즈 창 ============ -->
+<dialog class="quiz" id="quiz" aria-labelledby="qText">
+  <button class="q-close" id="qClose" type="button" aria-label="닫고 산책 계속하기">✕</button>
+  <div class="q-head"><canvas id="qFace" aria-hidden="true"></canvas><div><b id="qName"></b><span id="qLabel"></span></div></div>
+  <span class="q-badge" id="qType"></span>
+  <p class="q-text" id="qText"></p>
+  <div id="qAnswer"></div>
+  <div class="q-result" id="qResult" role="status" hidden>
+    <h3 id="qVerdict"></h3>
+    <p id="qRight"></p>
+    <p id="qExplain"></p>
+  </div>
+  <div class="q-next" id="qNext" hidden>
+    <button class="btn" id="qMore" type="button">한 문제 더!</button>
+    <button class="btn ghost" id="qDone" type="button">산책 계속하기</button>
+  </div>
+  <p class="q-src" id="qSrc"></p>
+</dialog>
+<!-- ============ 상점 ============ -->
+<dialog class="quiz shop" id="shop" aria-labelledby="shopTitle">
+  <button class="q-close" id="shopClose" type="button" aria-label="상점 닫기">✕</button>
+  <div class="shop-top"><canvas id="shopMe" aria-hidden="true"></canvas>
+    <div><h2 id="shopTitle">마을 상점</h2>
+      <p class="coins" id="shopCoins" aria-live="polite"></p>
+      <p class="help">퀴즈를 맞히면 엽전 10닢, 틀려도 도전 상으로 2닢을 받아요. 산 물건은 눌러서 입고 벗을 수 있어요.</p></div>
+  </div>
+  <p class="shop-msg" id="shopMsg" role="status"></p>
+  <div class="slot-tabs" id="slotTabs" role="tablist" aria-label="물건 종류"></div>
+  <div class="shop-grid" id="shopGrid" role="tabpanel"></div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<noscript><p style="padding:24px">이 페이지는 자바스크립트가 필요해요.</p></noscript>
+
+<script type="module">
+import { GAMES, ERAS, NEW_DAYS } from "./games-data.js";
+
+const $ = s => document.querySelector(s);
+const home = $("#home"), walk = $("#walk"), intro = $("#intro"), quiz = $("#quiz");
+const touch = matchMedia("(pointer: coarse)").matches;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const gameUrl = g => { try { return new URL(g.folder + "/", location.href).href; } catch { return g.folder + "/"; } };
+const isNew = g => (Date.now() - new Date(g.added)) / 864e5 <= NEW_DAYS;
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 1600); }
+
+/* ================= 게임 목록 ================= */
+let era = "전체", query = "";
+function renderEras() {
+  const used = ERAS.filter(e => GAMES.some(g => g.era === e));
+  $("#eras").innerHTML = ["전체", ...used].map(e => {
+    const n = e === "전체" ? GAMES.length : GAMES.filter(g => g.era === e).length;
+    return `<button class="chip ${e === era ? "on" : ""}" type="button" aria-pressed="${e === era}" data-era="${esc(e)}">${esc(e)}<small>${n}</small></button>`;
+  }).join("");
+}
+function renderList() {
+  const q = query.trim().toLowerCase().replace(/[·\s]/g, "");
+  let list = GAMES.filter(g => (era === "전체" || g.era === era) &&
+    (!q || [g.title, g.era, g.unit, g.desc].join(" ").toLowerCase().replace(/[·\s]/g, "").includes(q)));
+  list = [...list].sort($("#sort").value === "new" ? (a, b) => b.added.localeCompare(a.added) : (a, b) => ERAS.indexOf(a.era) - ERAS.indexOf(b.era));
+  $("#count").textContent = `게임 ${list.length}개`;
+  $("#grid").innerHTML = list.length ? list.map(g => `
+    <article class="card">
+      <div class="thumb">${isNew(g) ? '<span class="new">NEW</span>' : ""}
+        <img src="${esc(g.thumb)}" alt="${esc(g.title)} 게임 화면" width="640" height="360" loading="lazy" decoding="async"></div>
+      <div class="body">
+        <span class="meta">${esc(g.unit)} · ${esc(g.era)}</span>
+        <h3>${esc(g.title)}</h3>
+        <p class="desc">${esc(g.desc)}</p>
+        <div class="btns">
+          <a class="btn small" href="${esc(g.folder)}/" target="_blank" rel="noopener">실행하기 ›</a>
+          <button class="btn ghost small" type="button" data-url="${esc(gameUrl(g))}" aria-label="${esc(g.title)} 링크 복사">링크 복사</button>
+        </div>
+      </div>
+    </article>`).join("") : `<p class="empty">찾는 게임이 없어요. 다른 낱말로 찾아보세요.</p>`;
+}
+$("#eras").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; era = b.dataset.era; renderEras(); renderList(); });
+$("#q").addEventListener("input", e => { query = e.target.value; renderList(); });
+$("#sort").addEventListener("change", renderList);
+$("#grid").addEventListener("click", async e => {
+  const b = e.target.closest("button[data-url]"); if (!b) return;
+  try { await navigator.clipboard.writeText(b.dataset.url); toast("링크를 복사했어요!"); } catch { prompt("아래 링크를 복사하세요", b.dataset.url); }
+});
+
+/* ================= 역사 산책: 무거운 코드·퀴즈 문제는 이 화면에 들어올 때만 불러옴 ================= */
+let garden = null, loading = null, started = false, Q = null, QUIZ = [], PEOPLE = [], V = null, SH = null, me = null;
+function ensureGarden() {
+  loading ??= Promise.all([import("./village.js"), import("./quiz.js"), import("./quiz-data.js"), import("./shop.js")]).then(([vMod, quizMod, data, shopMod]) => {
+    V = vMod; Q = quizMod; QUIZ = data.QUIZ; PEOPLE = quizMod.PEOPLE; SH = shopMod;
+    me = SH.load(localStorage);
+    $("#nbList").innerHTML = PEOPLE.map((c, i) =>
+      `<li><button class="btn ghost small" type="button" data-i="${i}">${esc(c.name)} · ${esc(c.label)}</button></li>`).join("");
+    garden = V.createVillage(walk, { people: PEOPLE, look: SH.lookOf(me), onOpen: openQuiz, onExit: () => go("home"), onNear });
+    showCoins();
+    return garden;
+  });
+  return loading;
+}
+function showCoins(bump) {
+  const s = $("#score");
+  s.textContent = `🪙 엽전 ${me.coins}닢`;
+  s.title = `맞힌 퀴즈 ${me.solved} / 푼 퀴즈 ${me.tried}`;
+  if (bump) { s.classList.remove("bump"); void s.offsetWidth; s.classList.add("bump"); }
+}
+function onNear(c) {
+  const talk = $("#talk");
+  if (!c) { talk.hidden = true; return; }
+  $("#talkName").textContent = c.name;
+  $("#talkLabel").textContent = c.label;
+  $("#talkText").textContent = c.hello;
+  talk.dataset.name = c.name; talk.hidden = false;
+  $("#live").textContent = `${c.name} 곁이에요. ${touch ? "퀴즈 풀기를 눌러" : "Enter를 눌러"} 역사 퀴즈를 풀어 보세요.`;
+}
+$("#talkBtn").addEventListener("click", () => { const c = PEOPLE.find(x => x.name === $("#talk").dataset.name); if (c) openQuiz(c); });
+$("#nbList").addEventListener("click", e => { const b = e.target.closest("button"); if (b) openQuiz(PEOPLE[+b.dataset.i]); });
+
+$("#explore").addEventListener("click", async () => {
+  intro.classList.add("gone");
+  intro.addEventListener("transitionend", () => { intro.inert = true; }, { once: true });
+  const g = await ensureGarden();
+  started = true; g.begin();
+  const hint = $("#hint");
+  hint.textContent = touch ? "가고 싶은 곳을 톡 누르면 걸어가요" : "방향키·WASD로 걷고, ! 가 뜬 사람 곁에서 Enter";
+  hint.hidden = false; setTimeout(() => hint.classList.add("fade"), 7000);
+});
+$("#toHome").addEventListener("click", () => go("home"));
+$("#mmToggle").addEventListener("click", e => {
+  const open = $("#minimap").classList.toggle("open");
+  e.currentTarget.setAttribute("aria-expanded", open);
+});
+
+/* ================= 퀴즈 창 ================= */
+let cur = null, curP = null, lastFocus = null;
+const recent = [];
+function openQuiz(p) {
+  if (!Q) return;
+  curP = p; lastFocus = document.activeElement;
+  V.drawPortrait($("#qFace"), p.look, 4);
+  $("#qName").textContent = p.name;
+  $("#qLabel").textContent = `${p.label} 퀴즈를 내요`;
+  nextQuestion();
+  if (!quiz.open) quiz.showModal();
+  focusFirst();
+}
+function focusFirst() { setTimeout(() => ($("#qAnswer input") || $("#qAnswer button"))?.focus(), 30); }
+function nextQuestion() {
+  cur = Q.pickQuestion(QUIZ, curP.topic, recent);
+  recent.push(cur.index); if (recent.length > 30) recent.shift();
+  $("#qType").textContent = Q.TYPE_LABEL[cur.type];
+  $("#qText").textContent = cur.text;
+  $("#qSrc").textContent = `출처: ${cur.lesson} 수업 자료`;
+  $("#qResult").hidden = true; $("#qNext").hidden = true;
+  const box = $("#qAnswer");
+  if (cur.type === "ox") {
+    box.className = "q-ox";
+    box.innerHTML = `<button class="btn" type="button" data-v="o" aria-label="O, 맞아요">⭕</button><button class="btn" type="button" data-v="x" aria-label="X, 틀려요">❌</button>`;
+  } else if (cur.type === "choice") {
+    box.className = "q-choice";
+    box.innerHTML = cur.options.map((o, i) => `<button class="btn" type="button" data-v="${i}"><b>${i + 1}</b>${esc(o)}</button>`).join("");
+  } else {
+    box.className = "q-short";
+    box.innerHTML = `<label class="sr" for="qInput">정답 쓰기</label><input id="qInput" type="text" autocomplete="off" placeholder="정답을 써 보세요"><button class="btn" type="button" data-v="submit">확인</button>`;
+    $("#qInput").addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); answer("submit"); } });
+  }
+}
+function answer(v) {
+  if (!cur || !$("#qResult").hidden) return;
+  let given = v;
+  if (cur.type === "ox") given = v === "o";
+  if (cur.type === "short") { given = $("#qInput").value; if (!given.trim()) { $("#qInput").focus(); return; } }
+  const ok = Q.checkAnswer(cur, given);
+  const got = SH.addReward(me, ok); SH.save(localStorage, me); showCoins(true);
+  // 고른 답·정답 표시
+  const btns = [...$("#qAnswer").querySelectorAll("button")];
+  btns.forEach(b => { b.disabled = true; });
+  if (cur.type === "ox") { btns[cur.answer ? 0 : 1].classList.add("right"); if (!ok) btns[v === "o" ? 0 : 1].classList.add("wrong", "picked"); }
+  if (cur.type === "choice") { btns[cur.answer].classList.add("right"); if (!ok) btns[+v].classList.add("wrong", "picked"); }
+  if (cur.type === "short") $("#qInput").readOnly = true;
+  const r = $("#qResult");
+  r.className = "q-result " + (ok ? "ok" : "no");
+  $("#qVerdict").innerHTML = (ok ? "정답이에요! 🎉" : "아쉬워요!") + `<span class="q-coin">🪙 +${got}닢</span>`;
+  $("#qRight").textContent = ok ? "" : `정답은 「${Q.answerText(cur)}」예요.`;
+  $("#qExplain").textContent = cur.explain;
+  r.hidden = false; $("#qNext").hidden = false;
+  $("#qMore").focus();
+}
+$("#qAnswer").addEventListener("click", e => { const b = e.target.closest("button[data-v]"); if (b) answer(b.dataset.v); });
+$("#qMore").addEventListener("click", () => { nextQuestion(); focusFirst(); });
+$("#qDone").addEventListener("click", () => quiz.close());
+$("#qClose").addEventListener("click", () => quiz.close());
+quiz.addEventListener("click", e => { if (e.target === quiz) quiz.close(); });
+
+/* ================= 상점: 엽전으로 옷·모자·장신구 사서 꾸미기 ================= */
+const shop = $("#shop");
+let slot = "fit";
+function renderShop() {
+  $("#shopCoins").textContent = `🪙 가진 엽전 ${me.coins}닢`;
+  V.drawPortrait($("#shopMe"), SH.lookOf(me), 6);
+  $("#slotTabs").innerHTML = SH.SLOTS.map(s =>
+    `<button class="btn ghost small" type="button" role="tab" data-slot="${s.id}" aria-selected="${s.id === slot}">${esc(s.name)}</button>`).join("");
+  const items = SH.ITEMS.filter(i => i.slot === slot);
+  $("#shopGrid").innerHTML = items.map(i => {
+    const owned = me.owned.includes(i.id), on = me.wear[i.slot] === i.id;
+    const label = on ? (["hat", "neck"].includes(i.slot) ? "벗기" : "입는 중") : owned ? "입기" : `🪙 ${i.price}닢 사기`;
+    const poor = !owned && me.coins < i.price;
+    return `<div class="item ${on ? "on" : ""}" data-id="${i.id}"><canvas aria-hidden="true"></canvas><b>${esc(i.name)}</b>
+      <button class="btn small ${owned ? "ghost" : ""} ${poor ? "poor" : ""}" type="button" data-id="${i.id}"
+        aria-label="${esc(i.name)} ${label}${poor ? " (엽전이 모자라요)" : ""}">${label}</button></div>`;
+  }).join("");
+  $("#shopGrid").querySelectorAll(".item").forEach(el => V.drawPortrait(el.querySelector("canvas"), SH.lookOf(me, el.dataset.id), 3));
+}
+function openShop() {
+  if (!SH) return;
+  lastFocus = document.activeElement;
+  $("#shopMsg").textContent = "";
+  renderShop(); shop.showModal();
+  setTimeout(() => $(`#slotTabs [data-slot="${slot}"]`)?.focus(), 30);
+}
+$("#shopBtn").addEventListener("click", async () => { await ensureGarden(); openShop(); });
+$("#slotTabs").addEventListener("click", e => { const b = e.target.closest("[data-slot]"); if (!b) return; slot = b.dataset.slot; renderShop(); $(`#slotTabs [data-slot="${slot}"]`).focus(); });
+$("#shopGrid").addEventListener("click", e => {
+  const b = e.target.closest("button[data-id]"); if (!b) return;
+  const id = b.dataset.id, it = SH.item(id);
+  if (me.owned.includes(id)) SH.toggleWear(me, id);
+  else {
+    const r = SH.buy(me, id);
+    const msg = $("#shopMsg");
+    if (r === "poor") { msg.className = "shop-msg"; msg.textContent = `「${it.name}」은(는) 엽전이 ${it.price - me.coins}닢 모자라요. 퀴즈를 더 풀어 봐요!`; return; }
+    if (r === "bought") { msg.className = "shop-msg good"; msg.textContent = `「${it.name}」을(를) 사서 입었어요!`; }
+  }
+  SH.save(localStorage, me); garden.setLook(SH.lookOf(me)); showCoins();
+  renderShop(); $(`#shopGrid button[data-id="${id}"]`)?.focus();
+});
+// 마우스를 올리면 미리 입어 보기
+$("#shopGrid").addEventListener("pointerover", e => { const el = e.target.closest(".item"); if (el) V.drawPortrait($("#shopMe"), SH.lookOf(me, el.dataset.id), 6); });
+$("#shopGrid").addEventListener("pointerleave", () => V.drawPortrait($("#shopMe"), SH.lookOf(me), 6));
+$("#shopClose").addEventListener("click", () => shop.close());
+shop.addEventListener("click", e => { if (e.target === shop) shop.close(); });
+for (const d of [quiz, shop]) d.addEventListener("close", () => { (lastFocus && document.contains(lastFocus) ? lastFocus : $("#vcanvas")).focus?.({ preventScroll: true }); });
+
+/* ================= 화면 전환: #walk 면 역사 마을, 그 밖에는 첫 화면(탭 + 게임 목록) ================= */
+function go(view) {
+  if (view === "walk") location.hash = "walk";
+  else { history.pushState(null, "", location.pathname + location.search); route(); }
+}
+function route() {
+  const inWalk = location.hash === "#walk";
+  home.hidden = inWalk; walk.hidden = !inWalk;
+  document.body.classList.toggle("in-walk", inWalk);
+  if (!inWalk) {
+    garden?.pause();
+    renderEras(); renderList();
+    if (location.hash === "#list") $("#listMain").focus({ preventScroll: false });
+  } else {
+    ensureGarden().then(g => { g.resume(); if (started) g.begin(); })
+      .catch(err => { console.warn("역사 마을을 불러오지 못해 처음 화면을 보여 줘요.", err); go("home"); });
+  }
+}
+addEventListener("hashchange", route);
+addEventListener("popstate", route);
+route();
+window.__garden = () => garden; // 점검용
+</script>
+</body>
+</html>

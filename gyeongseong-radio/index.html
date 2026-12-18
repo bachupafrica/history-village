@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>경성 라디오 방송 – 통합 수업 화면</title>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1d1712;--panel:#2a211a;--wood:#5a3a22;--brass:#d4a64a;--cream:#f3e6c8;--dim:#b9a684;--red:#c8553d;--blue:#6fa3c7}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 50% 0,#3a2a1d,var(--bg) 70%);color:var(--cream);font-family:'Noto Sans KR',sans-serif;min-height:100vh}
+[hidden]{display:none!important}
+.wrap{max-width:820px;margin:0 auto;padding:28px 18px 60px}
+.radio{background:linear-gradient(180deg,#6b4528,var(--wood));border-radius:22px;padding:22px;box-shadow:0 10px 40px #0008,inset 0 2px 0 #ffffff22}
+.top{display:flex;gap:18px;align-items:center}
+.speaker{width:110px;height:110px;border-radius:50%;flex:none;background:repeating-radial-gradient(circle,#2a1c12 0 3px,#4a3220 3px 6px);border:4px solid var(--brass)}
+.speaker.on{animation:pulse .5s infinite alternate}
+@keyframes pulse{to{box-shadow:0 0 22px var(--brass)}}
+h1{font-family:'Gowun Batang',serif;font-size:30px;margin:0;color:var(--cream);letter-spacing:1px}
+.sub{color:#f0d9a8;margin-top:4px;font-family:'Gowun Batang',serif}
+.dial{margin-top:18px;background:#e9dcb8;color:#3a2a1d;border-radius:10px;padding:10px 14px;font-family:'Gowun Batang',serif;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px}
+.dial b{font-size:15px}
+.dial span{font-size:13px;opacity:.8}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+button,.btn{font-family:inherit;font-size:15px;border:none;border-radius:999px;padding:10px 18px;cursor:pointer;background:var(--brass);color:#2a1c12;font-weight:700;text-decoration:none;display:inline-block}
+button.sec{background:#3a2a1d;color:var(--cream);border:1px solid var(--brass)}
+button:disabled{opacity:.4;cursor:default}
+.settings{margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:12px;background:#00000030;border-radius:12px;padding:12px}
+.settings label{font-size:13px;color:#f0d9a8;display:block;margin-bottom:4px}
+input[type=range]{width:100%}
+.fixed{background:#e9dcb8;color:#3a2a1d;border-radius:6px;padding:6px 8px;font-size:13px;font-weight:700}
+.check{display:flex;align-items:center;gap:6px;font-size:13px;color:#f0d9a8}
+.warn{margin-top:12px;background:#c8553d33;border:1px solid var(--red);padding:10px 12px;border-radius:10px;font-size:14px;display:none}
+/* 수업 조작판 */
+.ctl{margin-top:18px;background:#1a120c;border:2px solid var(--brass);border-radius:18px;padding:16px 18px}
+.ctl h3{margin:0 0 10px;font-family:'Gowun Batang',serif;font-size:19px;color:var(--brass)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.row button,.row .btn{padding:9px 15px;font-size:14px}
+.btn.tv{background:#e9dcb8;font-size:15px}
+.status{font-size:13px;padding:5px 10px;border-radius:999px;background:#3a2a1d;color:var(--dim)}
+.status.ok{background:#2f5a2a;color:#d9f0c8}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips button{padding:8px 12px;font-size:13px;background:#3a2a1d;color:var(--cream);border:1px solid #7a5a32}
+.chips button.cur{background:var(--brass);color:#2a1c12;border-color:var(--brass)}
+.tvnow{margin-top:12px;font-size:13px;color:#f0d9a8;background:#00000040;border-radius:10px;padding:8px 12px;line-height:1.6}
+.tvnow b{color:var(--brass)}
+.note{font-size:12px;color:var(--dim);margin-top:8px;line-height:1.6}
+.script{margin-top:26px}
+.ch{background:var(--panel);border-radius:14px;padding:14px 16px;margin-bottom:14px;border-left:4px solid var(--brass)}
+.ch.oncast{box-shadow:0 0 0 2px var(--brass)}
+.ch-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ch h2{font-family:'Gowun Batang',serif;font-size:18px;margin:0}
+.ch button{padding:6px 12px;font-size:13px}
+.sfx{color:var(--dim);font-size:13px;margin:8px 0 4px}
+.line{display:flex;gap:10px;padding:6px 8px;border-radius:8px;cursor:pointer;line-height:1.7;font-family:'Gowun Batang',serif;font-size:16px}
+.line:hover{background:#ffffff0d}
+.line.now{background:#d4a64a33}
+.who{flex:none;font-family:'Noto Sans KR',sans-serif;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;height:fit-content;margin-top:4px}
+.who.h{background:var(--brass);color:#2a1c12}
+.who.r{background:var(--blue);color:#10202b}
+.tip{color:var(--dim);font-size:13px;margin-top:20px;line-height:1.6}
+.script-head{font-family:'Gowun Batang',serif;font-size:20px;color:var(--brass);margin:26px 0 10px}
+.script-head span{font-family:'Noto Sans KR',sans-serif;font-size:13px;color:var(--dim)}
+@media (min-width:900px){
+  body{height:auto;overflow:auto}
+  #teacherApp{max-width:1180px;height:auto;padding:18px;display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+  #teacherApp .leftcol,#teacherApp .rightcol{overflow:visible;min-height:0;padding-right:0}
+  #teacherApp .rightcol{background:#00000030;border-radius:18px;padding:0 14px 14px}
+  #teacherApp .script-head{margin:0 0 10px;padding:14px 4px 10px}
+  #teacherApp .script{margin-top:0}
+}
+@media (max-width:560px){.settings{grid-template-columns:1fr}.speaker{width:72px;height:72px}h1{font-size:23px}}
+
+/* ================= 학생용 TV 화면 ================= */
+body{overflow:auto}
+.stage{position:relative;width:100%;aspect-ratio:16/9;height:auto;--u:min(1vw,1.7778vh);
+  background:radial-gradient(ellipse 70% 75% at 50% 52%,#4a2f1b 0%,#2a190d 55%,#140b05 100%);overflow:hidden;font-family:'Gowun Batang',serif}
+.stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,#000a 100%);mix-blend-mode:multiply}
+.grainbg{position:absolute;inset:0;opacity:.18;pointer-events:none;background-image:repeating-linear-gradient(0deg,#0000 0 2px,#0003 2px 3px)}
+.tvradio{position:absolute;left:50%;top:51%;height:82%;aspect-ratio:800/520;transform:translate(-50%,-50%);transition:all .9s cubic-bezier(.4,.1,.2,1);filter:drop-shadow(0 calc(var(--u)*1.5) calc(var(--u)*3) #000c)}
+.tvradio svg{width:100%;height:100%;display:block}
+.st-ch .tvradio{top:60%;height:70%}
+.st-script .tvradio{left:21.5%;top:58%;height:44%}
+#needle{transition:transform 1s cubic-bezier(.4,.1,.2,1)}
+#dialGlow{opacity:0;transition:opacity .6s}
+.on #dialGlow{opacity:1}
+#lamp{transition:fill .4s}
+.on #lamp{fill:#6dff8a;filter:url(#lampGlow)}
+.key{transition:transform .25s,fill .25s}
+.key.down{transform:translateY(3px);fill:#bfae86}
+#spkGlow{opacity:0;transition:opacity .3s}
+.sound #spkGlow{animation:spk .45s infinite alternate}
+@keyframes spk{from{opacity:.15}to{opacity:.7}}
+/* 방송 자막 */
+.caption{position:absolute;left:50%;top:4.5%;transform:translate(-50%,-30%);opacity:0;transition:all .7s;max-width:90%;text-align:center;
+  background:linear-gradient(#f3e5c2,#e6d3a6);color:#2b1a0c;border:calc(var(--u)*.3) double #5a3a1e;border-radius:calc(var(--u)*.6);
+  padding:calc(var(--u)*.9) calc(var(--u)*2.4);box-shadow:0 calc(var(--u)*.6) calc(var(--u)*2) #000a}
+.st-ch .caption{opacity:1;transform:translate(-50%,0)}
+.caption .station{font-size:calc(var(--u)*1.25);letter-spacing:calc(var(--u)*.5);color:#7a4a22}
+.caption .ctitle{font-size:calc(var(--u)*1.65);font-weight:700;line-height:1.25;margin-top:calc(var(--u)*.3);display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*1.2);white-space:nowrap}
+.caption .code{background:#a3261b;color:#f6e7c4;padding:calc(var(--u)*.1) calc(var(--u)*.7);border-radius:calc(var(--u)*.4);font-size:calc(var(--u)*1.45);letter-spacing:calc(var(--u)*.15)}
+.st-script .caption{top:3%}
+.st-script .caption .ctitle{font-size:calc(var(--u)*1.5)}
+.st-script .caption .code{font-size:calc(var(--u)*1.3)}
+/* 대본 */
+.tvscript{position:absolute;inset:4%;z-index:3;opacity:0;transform:scale(.98);pointer-events:none;transition:all .35s;
+  background:linear-gradient(#f8eed8,#ead9b2);color:#22160b;border-radius:calc(var(--u)*1);border:calc(var(--u)*.35) solid #8a6232;
+  box-shadow:0 calc(var(--u)*.8) calc(var(--u)*3) #000c;overflow-y:auto;scroll-behavior:smooth;padding:calc(var(--u)*1.7) calc(var(--u)*2.4)}
+.st-script .tvscript{opacity:1;transform:scale(1);pointer-events:auto}
+.st-script .tvradio{opacity:0;visibility:hidden;pointer-events:none}
+.st-script .caption{opacity:0;pointer-events:none}
+.tvscript::-webkit-scrollbar{width:calc(var(--u)*.8)}
+.tvscript::-webkit-scrollbar-thumb{background:#8a6232;border-radius:9px}
+.tl{display:flex;gap:calc(var(--u)*1.1);padding:calc(var(--u)*.55) calc(var(--u)*.8);border-radius:calc(var(--u)*.6);font-size:calc(var(--u)*2.05);line-height:1.55;transition:background .4s;cursor:pointer}.tl:hover{background:#d8bd82aa}.tl:focus-visible{outline:2px solid #8a6232;outline-offset:2px}
+.tl.now{background:#e2bf6e}
+.tl .who{font-size:calc(var(--u)*1.25);padding:calc(var(--u)*.2) calc(var(--u)*.8);margin-top:calc(var(--u)*.55)}
+.tl .who.h{background:#5a3a1e;color:#f3e6c8}
+.tl .who.r{background:#2c5878;color:#e8f2fa}
+.tv-sfx{font-size:calc(var(--u)*1.25);color:#7a5a32;margin:0 0 calc(var(--u)*.6) calc(var(--u)*.8)}
+.tv-script-heading{font-size:calc(var(--u)*2.0);font-weight:700;text-align:center;color:#5a3518;border-bottom:1px solid #b99a69;padding-bottom:calc(var(--u)*.8);margin-bottom:calc(var(--u)*.8)}
+/* 전체 화면 버튼(마우스를 움직일 때만 잠깐 보임) */
+.corner{position:absolute;right:12px;bottom:12px;display:flex;gap:8px;align-items:center;opacity:0;transition:opacity .4s;z-index:5}
+.corner.show{opacity:1}
+.corner button{font-size:14px;padding:8px 14px}
+.corner .status{font-size:12px}
+.fsmsg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#000c;color:#f3e6c8;padding:8px 14px;border-radius:10px;font-size:14px;display:none;z-index:6}
+.shared-display{background:#100904;border:2px solid var(--brass);border-radius:16px;padding:10px;overflow:hidden}.shared-display .stage{border-radius:10px}
+
+/* 한 화면에서 라디오와 수업 조작판을 동시에 확인하는 데스크톱 배치 */
+@media (min-width:1000px){
+  html,body{height:100%;min-height:100%;overflow:hidden}
+  #teacherApp{width:100%;max-width:none;height:100vh;height:100dvh;margin:0;padding:14px 18px;display:grid;grid-template-columns:minmax(370px, .82fr) minmax(0,1.18fr);grid-template-rows:minmax(0,1fr);gap:16px;align-items:center}
+  #teacherApp .leftcol{min-width:0;min-height:0;overflow:visible;padding:0}
+  #teacherApp .radio{padding:14px;border-radius:16px}
+  #teacherApp .top{gap:12px}
+  #teacherApp .speaker{width:76px;height:76px}
+  #teacherApp h1{font-size:25px}
+  #teacherApp .dial{margin-top:10px;min-height:40px;padding:7px 10px}
+  #teacherApp .controls{margin-top:9px;gap:7px}
+  #teacherApp .settings{margin-top:9px;padding:9px;gap:8px}
+  #teacherApp .ctl{margin-top:10px;padding:12px;border-radius:14px}
+  #teacherApp .ctl h3{font-size:17px;margin-bottom:6px}
+  #teacherApp .row{margin-top:7px;gap:6px}
+  #teacherApp .row button{padding:7px 11px;font-size:13px}
+  #teacherApp .chips{margin-top:7px;gap:5px}
+  #teacherApp .chips button{padding:6px 9px;font-size:12px}
+  #teacherApp .tvnow{margin-top:8px;padding:6px 9px;font-size:12px}
+  #teacherApp .note,#teacherApp .tip{font-size:11px;line-height:1.4;margin-top:7px}
+  #sharedStage{width:100%;min-width:0;align-self:center;padding:8px}
+  #sharedStage .stage{width:100%;height:auto;aspect-ratio:16/9}
+  #teacherApp .rightcol{grid-column:1 / -1;max-height:35vh;overflow:auto}
+}
+@media (min-width:1000px) and (max-height:700px){
+  #teacherApp{padding:8px 12px;gap:10px;grid-template-columns:minmax(340px,.78fr) minmax(0,1.22fr)}
+  #teacherApp .radio{padding:10px}
+  #teacherApp .speaker{width:60px;height:60px}
+  #teacherApp h1{font-size:22px}
+  #teacherApp .sub{font-size:12px}
+  #teacherApp .ctl{padding:8px;margin-top:7px}
+  #teacherApp .ctl h3{font-size:15px}
+  #teacherApp .row{margin-top:5px}
+  #teacherApp .tvnow,#teacherApp .note{display:none}
+  #teacherApp .settings{margin-top:6px;padding:7px}
+  #teacherApp .tip{display:none}
+}
+
+</style>
+</head>
+<body>
+
+<!-- ================= 교사용 화면 ================= -->
+<div class="wrap" id="teacherApp">
+ <div class="leftcol">
+  <div class="radio">
+    <div class="top">
+      <div class="speaker" id="spk"></div>
+      <div>
+        <h1>📻 경성 방송국</h1>
+        <div class="sub">나라를 되찾기 위한 사람들의 외침</div>
+      </div>
+    </div>
+    <div class="dial"><b id="nowTitle">▶ 방송 시작을 눌러 주세요</b><span id="nowWho"></span></div>
+    <div class="controls">
+      <button class="sec" id="pause" disabled>⏸ 일시정지</button>
+      <button class="sec" id="stop" disabled>⏹ 소리 멈춤</button>
+    </div>
+    <div class="settings">
+      <div><label>말하기 속도 <span id="rateVal">1.00</span></label><input type="range" id="rate" min="0.5" max="1.5" step="0.05" value="1"></div>
+      <div><label>음량 (효과음·음악)</label><input type="range" id="sfxVol" min="0" max="1" step="0.05" value="0.5"></div>
+      <div hidden><input type="checkbox" id="sfxOn" checked><input type="checkbox" id="crackleOn" checked><input type="checkbox" id="pauseCh"></div>
+    </div>
+    <div class="warn" id="warn"></div>
+
+    <div class="ctl">
+      <h3>🎓 수업 조작판</h3>
+      <div class="row">
+        <span class="status ok">📺 수업 화면</span>
+      </div>
+      <div class="row">
+        <button id="playAll">▶ 방송 시작</button>
+        <button class="sec" id="bEnd">■ 방송 종료</button>
+        <button class="sec" id="bPrev">◀ 이전 방송</button>
+        <button class="sec" id="bNext">다음 방송 ▶</button>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="row">
+        <button id="bShow">📜 대본 공개</button>
+        <button class="sec" id="bHide">대본 숨기기</button>
+      </div>
+      <div class="row"><div class="check"><input type="checkbox" id="autoPlay" checked><label for="autoPlay" style="margin:0">채널을 고르면 바로 소리 재생</label></div></div>
+      <div class="tvnow" id="tvNow"></div>
+      <div class="note">라디오 화면과 조작판이 한 화면에 표시됩니다. 대본 공개/숨기기 버튼으로 학생에게 보여 줄 내용을 조절하세요.</div>
+    </div>
+  </div>
+
+  <div class="tip">💡 문장을 누르면 그 문장부터 읽습니다. 채널 옆 ▶ 버튼으로 원하는 채널만 들을 수도 있어요.<br>
+  진행자는 Hyunsu, 통신원은 SunHi(선히) 목소리로 읽어요. 이 음성들은 마이크로소프트 엣지(Edge) 브라우저에서 사용할 수 있습니다.</div>
+ </div>
+ <div id="sharedStage" class="shared-display">
+  <div class="stage" id="stage">
+    <div class="grainbg"></div>
+    <div class="caption" id="caption"><div class="station">◆ 경성 방송국 ◆</div><div class="ctitle" id="capTitle"></div></div>
+    <div class="tvradio">
+      <svg viewBox="0 0 800 520" aria-label="옛날 나무 라디오">
+        <defs>
+          <linearGradient id="cab" x1="0" x2="1"><stop offset="0" stop-color="#1e0c05"/><stop offset=".12" stop-color="#4a200d"/><stop offset=".5" stop-color="#5e2a12"/><stop offset=".88" stop-color="#4a200d"/><stop offset="1" stop-color="#1e0c05"/></linearGradient>
+          <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".18" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+          <linearGradient id="inner" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8581f"/><stop offset="1" stop-color="#7a3a12"/></linearGradient>
+          <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6dc93"/><stop offset=".5" stop-color="#c9973e"/><stop offset="1" stop-color="#8c6422"/></linearGradient>
+          <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2018"/><stop offset="1" stop-color="#120c08"/></linearGradient>
+          <linearGradient id="keyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf4e0"/><stop offset="1" stop-color="#d9cba6"/></linearGradient>
+          <radialGradient id="knobC" cx=".4" cy=".35"><stop offset="0" stop-color="#fffaf0"/><stop offset=".7" stop-color="#e3d6b6"/><stop offset="1" stop-color="#a8987a"/></radialGradient>
+          <radialGradient id="glowG"><stop offset="0" stop-color="#ffd27a" stop-opacity=".75"/><stop offset="1" stop-color="#ffa030" stop-opacity="0"/></radialGradient>
+          <radialGradient id="dialGlowG"><stop offset="0" stop-color="#ffcf70" stop-opacity=".55"/><stop offset="1" stop-color="#ffb040" stop-opacity="0"/></radialGradient>
+          <pattern id="cloth" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="#b48446"/><path d="M0 2.5h5" stroke="#8a5f2c" stroke-width="1.3"/><path d="M2.5 0v5" stroke="#d2a565" stroke-width="1.1"/></pattern>
+          <filter id="grainF" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency="0.004 0.12" numOctaves="3" seed="11"/><feColorMatrix values="0 0 0 0 0.08  0 0 0 0 0.03  0 0 0 0 0.01  1.3 0 0 0 -0.55"/></filter>
+          <filter id="lampGlow" x="-2" y="-2" width="5" height="5"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          <clipPath id="cabClip"><rect x="20" y="20" width="760" height="470" rx="46"/></clipPath>
+          <clipPath id="clothClip"><rect x="82" y="74" width="636" height="228" rx="12"/></clipPath>
+          <clipPath id="glassClip"><rect x="182" y="324" width="436" height="82" rx="6"/></clipPath>
+        </defs>
+        <!-- 다리 -->
+        <rect x="90" y="484" width="60" height="22" rx="6" fill="#140804"/><rect x="650" y="484" width="60" height="22" rx="6" fill="#140804"/>
+        <!-- 몸체(광택 나는 짙은 나무) -->
+        <rect x="20" y="20" width="760" height="470" rx="46" fill="url(#cab)" stroke="#0e0502" stroke-width="4"/>
+        <rect x="20" y="20" width="760" height="470" filter="url(#grainF)" clip-path="url(#cabClip)"/>
+        <rect x="20" y="20" width="760" height="470" rx="46" fill="url(#gloss)"/>
+        <!-- 금색 테두리와 안쪽 판 -->
+        <rect x="52" y="50" width="696" height="412" rx="26" fill="url(#inner)" stroke="url(#gold)" stroke-width="6"/>
+        <rect x="52" y="50" width="696" height="412" filter="url(#grainF)" clip-path="url(#cabClip)" opacity=".6"/>
+        <!-- 스피커 천 -->
+        <rect x="82" y="74" width="636" height="228" rx="12" fill="url(#cloth)"/>
+        <ellipse id="spkGlow" cx="400" cy="188" rx="330" ry="150" fill="url(#glowG)" clip-path="url(#clothClip)"/>
+        <rect x="82" y="74" width="636" height="228" rx="12" fill="none" stroke="#5a2c10" stroke-width="5"/>
+        <rect x="82" y="74" width="636" height="228" rx="12" fill="none" stroke="url(#gold)" stroke-width="2"/>
+        <!-- 천 위 작은 금색 명패 -->
+        <text x="640" y="232" text-anchor="middle" font-family="Gowun Batang, serif" font-style="italic" font-weight="700" font-size="22" fill="url(#gold)" stroke="#5a3a14" stroke-width=".6">경성</text>
+        <!-- 가운데 금색 띠 + 매직아이 램프 -->
+        <rect x="82" y="308" width="636" height="5" rx="2" fill="url(#gold)"/>
+        <!-- 다이얼 유리 -->
+        <rect x="174" y="318" width="452" height="94" rx="10" fill="url(#gold)"/>
+        <rect id="dialGlass" x="182" y="324" width="436" height="82" rx="6" fill="url(#glass)"/>
+        <ellipse id="dialGlow" cx="400" cy="365" rx="230" ry="60" fill="url(#dialGlowG)" clip-path="url(#glassClip)"/>
+        <g clip-path="url(#glassClip)" font-family="Gowun Batang, serif" text-anchor="middle">
+          <path d="M196 344H604" stroke="#e05a3a" stroke-width="2"/>
+          <path d="M196 362H604" stroke="#5aa0e0" stroke-width="2"/>
+          <path d="M196 380H604" stroke="#5ac07a" stroke-width="2"/>
+          <path d="M196 396H604" stroke="#e8d8a8" stroke-width="1.5"/>
+          <g font-size="13" font-weight="700" fill="#f3e3b8"><text x="215" y="339">시작</text><text x="289" y="339">1</text><text x="363" y="339">2</text><text x="437" y="339">3</text><text x="511" y="339">4</text><text x="585" y="339">끝</text></g>
+          <g font-size="9" fill="#9cc6ee"><text x="230" y="358">55</text><text x="290" y="358">60</text><text x="350" y="358">70</text><text x="410" y="358">80</text><text x="470" y="358">100</text><text x="530" y="358">120</text><text x="585" y="358">160</text></g>
+          <g font-size="9" fill="#8fd6a2"><text x="240" y="376">150</text><text x="320" y="376">200</text><text x="400" y="376">250</text><text x="480" y="376">300</text><text x="560" y="376">350</text></g>
+          <path d="M200 392v8M222 392v8M244 392v8M266 392v8M288 392v8M310 392v8M332 392v8M354 392v8M376 392v8M398 392v8M420 392v8M442 392v8M464 392v8M486 392v8M508 392v8M530 392v8M552 392v8M574 392v8M596 392v8" stroke="#e8d8a8" stroke-width="1.2"/>
+          <line id="needle" x1="215" y1="342" x2="215" y2="404" stroke="#ff5233" stroke-width="3" stroke-linecap="round"/>
+        </g>
+        <circle id="lamp" cx="400" cy="310" r="9" fill="#1f3a22" stroke="url(#gold)" stroke-width="2.5"/>
+        <!-- 손잡이 -->
+        <g><circle cx="122" cy="365" r="44" fill="url(#gold)"/><circle cx="122" cy="365" r="37" fill="url(#knobC)" stroke="#9a8a6a" stroke-width="4" stroke-dasharray="3 3"/><circle cx="122" cy="365" r="18" fill="url(#knobC)" stroke="#b8a888"/><path d="M122 330v14" stroke="#7a5a30" stroke-width="3" stroke-linecap="round"/></g>
+        <g><circle cx="678" cy="365" r="44" fill="url(#gold)"/><circle cx="678" cy="365" r="37" fill="url(#knobC)" stroke="#9a8a6a" stroke-width="4" stroke-dasharray="3 3"/><circle cx="678" cy="365" r="18" fill="url(#knobC)" stroke="#b8a888"/><path d="M678 330v14" stroke="#7a5a30" stroke-width="3" stroke-linecap="round" transform="rotate(35 678 365)"/></g>
+        <!-- 피아노 건반 (지금 채널이 눌림) -->
+        <rect x="210" y="414" width="380" height="36" rx="5" fill="#3a1a0a"/>
+        <g id="keys">
+          <rect class="key" id="K0" x="218" y="417" width="56" height="28" rx="4" fill="url(#keyG)" stroke="#8a7a5a"/>
+          <rect class="key" id="K1" x="279" y="417" width="56" height="28" rx="4" fill="url(#keyG)" stroke="#8a7a5a"/>
+          <rect class="key" id="K2" x="340" y="417" width="56" height="28" rx="4" fill="url(#keyG)" stroke="#8a7a5a"/>
+          <rect class="key" id="K3" x="401" y="417" width="56" height="28" rx="4" fill="url(#keyG)" stroke="#8a7a5a"/>
+          <rect class="key" id="K4" x="462" y="417" width="56" height="28" rx="4" fill="url(#keyG)" stroke="#8a7a5a"/>
+          <rect class="key" id="K5" x="523" y="417" width="56" height="28" rx="4" fill="url(#keyG)" stroke="#8a7a5a"/>
+        </g>
+        <!-- 아래 상표 띠 -->
+        <text x="400" y="481" text-anchor="middle" font-family="Gowun Batang, serif" font-weight="700" font-size="15" letter-spacing="9" fill="url(#gold)">경성 방송국</text>
+      </svg>
+    </div>
+    <div class="tvscript" id="tvScript"></div>
+  </div>
+
+</div>
+ <div class="rightcol" id="scriptPanel" hidden><div class="script-head">📜 전체 대본 <span>(교사용 · 문장을 누르면 그 문장부터 읽어요)</span></div><div class="script" id="script"></div></div>
+</div>
+
+<!-- ================= 학생용 TV 화면 ================= -->
+
+
+<script>
+const H='진행자',R='통신원';
+const SCRIPT=[
+ {title:'방송 시작',sfx:'opening',sfxLabel:'지직거리는 주파수 잡음 → 오래된 축음기풍 음악',lines:[
+  [H,'에헴! 아아, 마이크 시험. 하나, 둘.'],
+  [H,'동포 여러분, 안녕하십니까.'],
+  [H,'여기는 경성 방송국입니다.'],
+  [H,'지금부터 조선 팔도에 계신 청취자 여러분께 오늘의 소식을 전해 드리겠습니다.'],
+  [H,'나라의 앞날이 풍전등화와 같은 이때, 우리 동포들은 과연 어떠한 일을 겪고 있으며, 또 어떠한 뜻을 품고 있는지 함께 들어보시겠습니다.'],
+  [H,'그럼, 첫 번째 소식입니다.']]},
+ {title:'CH. 01 급보! 대한제국의 외교권을 빼앗기다',sfx:'urgent',sfxLabel:'전환음 → 급보 알림음',lines:[
+  [H,'급히 전해 드릴 소식입니다! 동포 여러분께서는 귀를 기울여 주시기 바랍니다.'],
+  [H,'때는 1905년 11월, 참으로 믿기 어려운 소식이 들어왔습니다.'],
+  [H,'일본이 대한제국의 외교권을 빼앗는 조약을 강제로 맺었다고 합니다.'],
+  [H,'이 조약이 바로 을사늑약입니다.'],
+  [H,'일본은 군대를 앞세워 궁궐을 위협하고, 대한제국의 대신들을 억눌러 조약을 맺게 하였습니다.'],
+  [H,'이로써 우리나라는 다른 나라와 마음대로 외교를 할 수 없는 처지가 되고 말았습니다.'],
+  [H,'이 소식이 전해진 뒤, 나라 곳곳에서는 어떠한 일이 벌어지고 있을까요? 현지에 나가 있는 통신원을 불러보겠습니다. 통신원, 나와 주십시오.'],
+  [R,'네, 네! 여기는 서울 거리입니다! 지금 이곳 백성들의 분노가 하늘을 찌르고 있습니다!'],
+  [R,'을사늑약이 맺어졌다는 소식이 알려지자, 상인들은 항의의 뜻으로 상점 문을 닫아 버렸습니다!'],
+  [R,'학생들도 학교에 가기를 거부하며 조약에 반대하고 있습니다!'],
+  [R,'을사늑약에 반대하던 민영환 선생께서, 나라를 빼앗긴 것에 항의하며 스스로 목숨을 끊으셨습니다!'],
+  [R,"언론인 장지연 선생은 신문에 '시일야방성대곡', 곧 '이날에 목 놓아 크게 우노라'라는 글을 실어, 을사늑약이 얼마나 부당한지 세상에 알렸습니다!"],
+  [R,'그리고 지금 전국 곳곳에서 일본에 맞서 싸우려는 의병들이 일어나고 있습니다! 이상, 서울에서 전해 드렸습니다!'],
+  [H,'나라가 위태로운 이때, 많은 동포가 저마다의 방법으로 저항에 나서고 있군요. 이어서 다음 소식을 전해 올리겠습니다.']]},
+ {title:'CH. 02 또다시 급보! 고종 황제가 강제로 물러나다',sfx:'tense',sfxLabel:'전환음 → 긴박한 음악',lines:[
+  [H,'청취자 여러분께 삼가 알려 드립니다. 또다시 안타까운 소식이 들어왔습니다.'],
+  [H,'1907년, 고종 황제께서 헤이그에 특사를 보내신 일을 일본이 구실로 삼아, 황제를 강제로 자리에서 물러나게 하였습니다.'],
+  [H,'일본의 간섭은 여기서 그치지 않았습니다.'],
+  [H,'이번에는 대한제국의 군대마저 강제로 해산시키고 말았습니다.'],
+  [H,'현지에 나가 있는 통신원을 다시 불러보겠습니다.'],
+  [R,'네! 여기는 군대 해산 현장입니다! 해산 명령에 반발한 대한제국 군인들이 지금 일본군과 맞서 싸우고 있습니다!'],
+  [R,'해산된 군인들 가운데 많은 사람이 무기를 들고 의병에 합류하고 있습니다!'],
+  [R,'원래 있던 의병들과 군인들이 힘을 합치니, 일본군에 맞서는 기세가 더욱 커지고 있습니다!'],
+  [R,'1907년 정미년에 일어난 이 의병 활동을, 사람들은 정미의병이라 부르고 있습니다! 이상입니다!'],
+  [H,'군대마저 해산된 처지에서도, 나라를 지키려는 동포들의 싸움은 멈추지 않는군요.']]},
+ {title:'CH. 03 국경 너머의 소식! 하얼빈역에 울린 총성',sfx:'wind',sfxLabel:'전환음 → 무전 잡음 / 바람 소리',lines:[
+  [H,'청취자 여러분, 안타까운 소식과 놀라운 소식을 함께 전해 드리겠습니다.'],
+  [H,'일제가 대규모 부대를 동원하여 의병들을 거세게 탄압하고 있습니다.'],
+  [H,'이 때문에 나라 안의 의병 활동은 점점 움츠러들고 말았습니다.'],
+  [H,'그러나 의병들의 뜻은 꺾이지 않았습니다. 만주와 연해주에 나가 있는 통신원을 불러보겠습니다. 들리십니까?'],
+  [R,'네, 잘 들립니다! 여기는 만주와 연해주 지역입니다! 바람이 몹시 거셉니다!'],
+  [R,'나라 안에 남아 있던 의병들이 국경을 넘어 이곳 만주와 연해주로 건너오고 있습니다!'],
+  [R,'이들은 이곳에 근거지를 마련하고 군사 훈련을 하며, 계속해서 일제에 맞서고 있습니다!'],
+  [R,'그리고 방금 큰 소식이 들어왔습니다! 1909년 10월, 만주의 하얼빈역에서 안중근 의사가 이토 히로부미를 처단하였습니다!'],
+  [R,'안중근 의사는 연해주에서 의병 활동을 하던 분입니다!'],
+  [R,'이토 히로부미는 우리나라를 침략하는 데 앞장선 사람입니다! 이상, 만주에서 전해 드렸습니다!'],
+  [H,'나라 밖에서도 나라를 되찾으려는 싸움이 이렇게 계속되고 있군요. 하루빨리 독립의 날이 오기를 간절히 바랍니다.']]},
+ {title:'CH. 04 베를린에서 날아온 승전보',sfx:'stadium',sfxLabel:'전환음 → 출발 총성 / 경기장 함성',lines:[
+  [H,'이어서 반가운 운동 경기 소식을 전해 올리겠습니다.'],
+  [H,'1936년, 독일 베를린에서 열린 올림픽 마라톤 경기에서, 조선의 손기정 선수가 세계에서 가장 먼저 결승선을 통과하였습니다!'],
+  [H,'당당히 금메달을 차지하였으나, 손기정 선수의 가슴에는 일본의 국기가 달려 있었습니다.'],
+  [H,'우리나라가 일본의 식민 지배를 받고 있었기 때문입니다.'],
+  [H,'그런데 이 모습을 본 우리나라 신문사에서 놀라운 일이 벌어졌습니다.'],
+  [H,'손기정 선수의 가슴에 달린 일장기를 지우고 사진을 신문에 실은 것입니다.'],
+  [H,'이 일을 일장기 말소 사건이라 합니다.'],
+  [H,'일제의 지배 속에서도, 우리 민족의 자긍심을 지키려는 움직임은 이렇게 계속되었습니다.']]},
+ {title:'방송 마무리',sfx:'calm',sfxLabel:'전환음 → 잔잔한 음악 … 끝에 옛 라디오 종료 음악',endSfx:'closing',lines:[
+  [H,'청취자 여러분, 오늘 전해 드린 소식, 잘 들으셨습니까?'],
+  [H,'을사늑약에 분노하여 상점 문을 닫고 등교를 거부한 사람들, 의병이 되어 일본군에 맞선 사람들, 국경을 넘어 싸움을 이어 간 의병들과 안중근 의사, 그리고 세계 무대에서 우리 민족의 자긍심을 보여 준 손기정 선수까지.'],
+  [H,'이처럼 우리 동포들은 저마다 다른 방법으로 나라를 지키고자 애썼습니다.'],
+  [H,'이것으로 오늘의 방송을 모두 마치겠습니다. 지금까지 경성 방송국이었습니다.'],
+  [H,'청취자 여러분의 평안하심을 빕니다. 안녕히 계십시오.']]}
+];
+const $=id=>document.getElementById(id);
+const flat=[];
+SCRIPT.forEach((ch,ci)=>ch.lines.forEach((l,li)=>flat.push({ci,li,who:l[0],text:l[1]})));
+// 채널 이름 나누기: "CH. 01 급보! …" → code "CH.01", text "급보! …"
+function chParts(ci){const t=SCRIPT[ci].title,m=t.match(/^CH\.\s*(\d+)\s*(.*)$/);return m?{code:'CH.'+m[1],text:m[2]}:{code:'',text:t};}
+function chShort(ci){const p=chParts(ci);return p.code||SCRIPT[ci].title.replace('방송 ','');}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+// ================= 화면 상태 공유(동기화) =================
+// 상태는 항상 "전체"를 보냄. 받는 쪽은 t(시각)가 더 최신일 때만 반영.
+//  · 같은 브라우저: BroadcastChannel + localStorage(새로고침해도 유지)
+//  · 다른 기기: 이 페이지의 room 기능(접속 중인 사람끼리 실시간 공유)이 될 때만 사용
+const BLANK={on:false,ch:null,script:false,line:null,sound:false,scroll:0,t:0};
+const Sync=(()=>{
+  const KEY='gyeongseong-radio-state-v1';
+  let bc=null;try{bc=new BroadcastChannel('gyeongseong-radio');}catch(e){}
+  const subs=[];let remote=null;
+  const deliver=m=>subs.forEach(f=>{try{f(m)}catch(e){}});
+  if(bc)bc.onmessage=e=>deliver(e.data);
+  window.addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){try{deliver({type:'state',state:JSON.parse(e.newValue)});}catch(_){}}});
+  return{
+    hasLocal:!!bc,
+    load(){try{const s=JSON.parse(localStorage.getItem(KEY));return s&&typeof s==='object'?{...BLANK,...s}:null;}catch(e){return null;}},
+    save(s){try{localStorage.setItem(KEY,JSON.stringify(s));}catch(e){}},
+    publish(s){this.save(s);if(bc)bc.postMessage({type:'state',state:s});if(remote)remote(s);},
+    send(m){if(bc)bc.postMessage(m);},
+    on(f){subs.push(f);},
+    setRemote(fn){remote=fn;}
+  };
+})();
+// room 기능 연결(없으면 조용히 같은 브라우저 연동만 사용)
+async function getRoom(){
+  for(let i=0;i<30&&!(window.claude&&typeof window.claude.use==='function');i++)await new Promise(r=>setTimeout(r,100));
+  if(!(window.claude&&typeof window.claude.use==='function'))return null;
+  try{return await window.claude.use('room');}catch(e){return null;}
+}
+
+initTeacher();
+
+// ================================================================
+//  교사용 화면 (기존 기능 + 수업 조작판)
+// ================================================================
+function initTeacher(){
+  // ---------- render ----------
+  SCRIPT.forEach((ch,ci)=>{
+    const box=document.createElement('div');box.className='ch';box.id='C'+ci;
+    box.innerHTML=`<div class="ch-head"><h2>${ch.title}</h2><button class="sec" data-ch="${ci}">▶ 이 채널</button></div><div class="sfx">🎵 [${ch.sfxLabel}]</div>`;
+    ch.lines.forEach((l,li)=>{
+      const idx=flat.findIndex(f=>f.ci===ci&&f.li===li);
+      const d=document.createElement('div');d.className='line';d.id='L'+idx;
+      d.innerHTML=`<span class="who ${l[0]===H?'h':'r'}">${l[0]}</span><span>${l[1]}</span>`;
+      d.onclick=()=>start(idx,false);
+      box.appendChild(d);
+    });
+    $('script').appendChild(box);
+  });
+  document.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>selectCh(+b.dataset.ch));
+  SCRIPT.forEach((_,ci)=>{const b=document.createElement('button');b.textContent=chShort(ci);b.title=SCRIPT[ci].title;b.onclick=()=>selectCh(ci);b.dataset.chip=ci;$('chips').appendChild(b);});
+
+  // ---------- 공유 상태 ----------
+  let state={...BLANK,sound:false,line:null};
+  function setState(patch){state={...state,...patch,t:Date.now()};renderPanel();renderStage();}
+  setState({script:false});
+
+  function renderStage(){
+    const hasCh=state.on&&Number.isInteger(state.ch)&&state.ch>=0&&state.ch<SCRIPT.length;
+    const stage=$('stage');
+    stage.classList.toggle('on',!!state.on);
+    stage.classList.toggle('st-ch',hasCh);
+    stage.classList.toggle('st-script',!!state.script);
+    stage.classList.toggle('sound',!!state.sound);
+    const needle=[0,74,148,222,296,370];
+    $('needle').style.transform=`translateX(${hasCh?needle[state.ch]:0}px)`;
+    document.querySelectorAll('.key').forEach((k,i)=>k.classList.toggle('down',hasCh&&i===state.ch));
+    if(hasCh){
+      const part=chParts(state.ch);
+      $('capTitle').innerHTML=(part.code?`<span class="code">${esc(part.code)}</span>`:'')+`<span>${esc(part.text)}</span>`;
+      if(+$('tvScript').dataset.channel!==state.ch){
+        const lines=flat.map((f,i)=>({...f,i})).filter(f=>f.ci===state.ch);
+        $('tvScript').innerHTML=`<div class="tv-script-heading">📜 ${esc(SCRIPT[state.ch].title)}</div><div class="tv-sfx">🎵 [${esc(SCRIPT[state.ch].sfxLabel)}]</div>`+lines.map(f=>`<div class="tl" id="T${f.i}" role="button" tabindex="0" title="눌러서 이 부분부터 방송하기"><span class="who ${f.who===H?'h':'r'}">${f.who}</span><span>${esc(f.text)}</span></div>`).join('');
+        lines.forEach(f=>{
+          const target=$('T'+f.i);
+          const jump=()=>start(f.i,false);
+          target.addEventListener('click',jump);
+          target.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();jump();}});
+        });
+        $('tvScript').dataset.channel=state.ch;
+      }
+      document.querySelectorAll('.tl.now').forEach(e=>e.classList.remove('now'));
+      const line=state.line!=null&&$('T'+state.line);
+      if(line){line.classList.add('now');if(state.script)line.scrollIntoView({block:'nearest',behavior:'smooth'});}
+    }else{
+      $('tvScript').innerHTML='';delete $('tvScript').dataset.channel;
+    }
+    $('scriptPanel').hidden=true;
+  }
+  function renderPanel(){
+    const hasCh=state.on&&state.ch!=null;
+    document.querySelectorAll('[data-chip]').forEach(b=>b.classList.toggle('cur',hasCh&&+b.dataset.chip===state.ch));
+    document.querySelectorAll('.ch.oncast').forEach(e=>e.classList.remove('oncast'));
+    if(hasCh&&$('C'+state.ch))$('C'+state.ch).classList.add('oncast');
+    $('bShow').disabled=!hasCh||state.script;
+    $('bHide').disabled=!hasCh||!state.script;
+    $('bPrev').disabled=hasCh&&state.ch<=0;
+    $('bNext').disabled=hasCh&&state.ch>=SCRIPT.length-1;
+    $('bEnd').disabled=!state.on;
+    $('tvNow').innerHTML=hasCh
+      ?`📺 현재 방송: <b>${esc(SCRIPT[state.ch].title)}</b> · 대본 <b>${state.script?'공개 중':'숨김'}</b>`
+      :'📺 대기 화면';
+  }
+
+  // ---------- voices ----------
+  const RATE_SCALE=1.4; // 화면의 1.0 = 실제 속도 1.4
+  const HOST_SPEED=1.3; // 진행자만 1.3배 빠르게
+  const synth=window.speechSynthesis;let hostVoice=null,repVoice=null;
+  function loadVoices(){
+    if(!synth)return;
+    const all=synth.getVoices();
+    if(!all.length)return;
+    const hs=all.filter(v=>/hyunsu|현수/i.test(v.name));
+    hostVoice=hs.length?hs[hs.length-1]:null;          // Hyunsu 중 맨 마지막
+    repVoice=all.find(v=>/sun-?hi|선히/i.test(v.name))||null;
+    const miss=[!hostVoice&&'Hyunsu',!repVoice&&'SunHi(선히)'].filter(Boolean);
+    if(miss.length)showWarn(miss.join(', ')+' 음성을 이 기기에서 찾지 못했어요. 이 두 음성은 마이크로소프트 엣지(Edge) 브라우저에 들어 있으니 엣지로 열어 주세요.');
+    else $('warn').style.display='none';
+  }
+  function showWarn(t){$('warn').style.display='block';$('warn').textContent=t;}
+  if(!synth)showWarn('이 브라우저는 음성 읽기를 지원하지 않아요. 엣지·크롬·사파리로 열어 주세요.');
+  else{loadVoices();synth.onvoiceschanged=loadVoices;}
+  $('rate').oninput=e=>$('rateVal').textContent=(+e.target.value).toFixed(2);
+
+  // ---------- sound (Web Audio로 직접 합성) ----------
+  let ac,master,gramo,crackleGain=null,crackleSrc=null;
+  function audio(){
+    if(!ac){
+      ac=new (window.AudioContext||window.webkitAudioContext)();
+      master=ac.createGain();master.connect(ac.destination);
+      const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=350;
+      const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2600;
+      const pk=ac.createBiquadFilter();pk.type='peaking';pk.frequency.value=1100;pk.gain.value=6;
+      gramo=hp;hp.connect(pk).connect(lp).connect(master);
+    }
+    master.gain.value=+$('sfxVol').value;
+    if(ac.state==='suspended')ac.resume();
+    return ac;
+  }
+  function noiseBuf(sec){const b=ac.createBuffer(1,Math.ceil(ac.sampleRate*sec),ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b;}
+  function noise(t0,dur,{type='bandpass',freq=1500,q=1,vol=.3,attack=.05,release=.3,lfo=0,sweep=null}={}){
+    const s=ac.createBufferSource();s.buffer=noiseBuf(dur+.5);const f=ac.createBiquadFilter();f.type=type;f.frequency.setValueAtTime(freq,t0);f.Q.value=q;
+    if(sweep)f.frequency.exponentialRampToValueAtTime(sweep,t0+dur);
+    const g=ac.createGain();g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+attack);g.gain.setValueAtTime(vol,Math.max(t0+attack,t0+dur-release));g.gain.linearRampToValueAtTime(0,t0+dur);
+    if(lfo){const o=ac.createOscillator(),og=ac.createGain();o.frequency.value=lfo;og.gain.value=vol*.6;o.connect(og).connect(g.gain);o.start(t0);o.stop(t0+dur);}
+    s.connect(f).connect(g).connect(master);s.start(t0);s.stop(t0+dur+.1);
+  }
+  function tone(t0,dur,freq,{type='sine',vol=.2,attack=.01,release=null,slide=null,dest=null,wow=false}={}){
+    const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(freq,t0);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t0+dur);
+    if(wow){const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=0.55;lg.gain.value=14;l.connect(lg).connect(o.detune);l.start(t0);l.stop(t0+dur+.05);}
+    g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+attack);g.gain.exponentialRampToValueAtTime(.0001,t0+(release??dur));
+    o.connect(g).connect(dest||master);o.start(t0);o.stop(t0+dur+.05);
+  }
+  function drum(t,vol=.6){tone(t,.35,120,{vol,slide:45,release:.35});noise(t,.08,{type:'lowpass',freq:600,vol:vol*.4,attack:.002,release:.07});}
+  const N={G3:196,A3:220,B3:247,C4:262,D4:294,E4:330,F4:349,G4:392,A4:440,B4:494,C5:523,D5:587,E5:659,F5:698,G5:784};
+  function gramophone(t0,melody,beat,{vol=.16,chords=null}={}){
+    let t=t0;
+    melody.forEach(([n,b])=>{if(n)tone(t,b*beat*1.1,N[n],{type:'triangle',vol,attack:.02,dest:gramo,wow:true});t+=b*beat;});
+    if(chords){let ct=t0;chords.forEach(c=>{const [root,...up]=c;tone(ct,beat*.9,N[root]/2,{type:'triangle',vol:vol*.7,dest:gramo,wow:true});
+      for(let k=1;k<3;k++)up.forEach(u=>tone(ct+k*beat,beat*.6,N[u],{type:'triangle',vol:vol*.35,dest:gramo,wow:true}));ct+=3*beat;});}
+    vinyl(t0,t-t0+.4,.22);
+    return t-t0;
+  }
+  function vinyl(t0,dur,vol){
+    const sr=ac.sampleRate,b=ac.createBuffer(1,Math.ceil(sr*dur),sr),d=b.getChannelData(0);
+    for(let i=0;i<d.length;i++){d[i]=(Math.random()*2-1)*.05;if(Math.random()<.0009)d[i]+=(Math.random()<.5?-1:1)*(.5+Math.random()*.5);}
+    const s=ac.createBufferSource();s.buffer=b;const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=2500;f.Q.value=.4;
+    const g=ac.createGain();g.gain.value=vol;s.connect(f).connect(g).connect(master);s.start(t0);
+  }
+  function chime(t){[[784,0],[659,.32],[523,.64]].forEach(([f,d])=>{tone(t+d,1.1,f,{vol:.16,release:1.1,dest:gramo});tone(t+d,.8,f*2.01,{vol:.04,release:.6,dest:gramo});});return 1.6;}
+  const SFX={
+    opening(){const t=ac.currentTime;
+      noise(t,3,{freq:600,sweep:3200,q:1.5,vol:.32,lfo:9,release:.4});
+      noise(t,3,{type:'highpass',freq:4000,vol:.08,release:.4});
+      tone(t+.3,1.2,2400,{type:'sine',vol:.05,slide:600});tone(t+1.6,1.1,1800,{type:'sine',vol:.05,slide:1000,release:1.1});
+      const m=[['G4',1],['C5',2],['E5',1],['D5',2],['C5',1],['E5',2],['G4',1],['A4',2],['G4',3],
+               ['F4',1],['A4',2],['C5',1],['B4',2],['A4',1],['G4',2],['E4',1],['D4',2],['C4',3]];
+      const ch=[['C4','E4','G4'],['C4','E4','G4'],['F4','A4','C5'],['C4','E4','G4'],['F4','A4','C5'],['G3','B3','D4'],['G3','B3','F4'],['C4','E4','G4']];
+      const len=gramophone(t+3.1,m,.3,{chords:ch});
+      return (3.1+len+.5)*1000;},
+    urgent(){const t=ac.currentTime;const c=chime(t);
+      for(let i=0;i<6;i++)tone(t+c+i*.2,.16,i%2?880:1175,{type:'square',vol:.08,release:.15,dest:gramo});
+      return (c+1.5)*1000;},
+    drums(){const t=ac.currentTime+chime(ac.currentTime);[0,.5,1,1.25,1.5,2,2.25,2.5].forEach(x=>drum(t+x));
+      for(let i=0;i<10;i++){const b=t+.2+i*.3;noise(b,.05,{freq:900,q:3,vol:.25,attack:.002,release:.04});noise(b+.09,.05,{freq:700,q:3,vol:.2,attack:.002,release:.04});}
+      return (t-ac.currentTime+3.1)*1000;},
+    tense(){const t=ac.currentTime+chime(ac.currentTime);
+      for(let i=0;i<8;i++)tone(t+i*.35,.33,i%4===3?98:110,{type:'sawtooth',vol:.12,release:.32,dest:gramo});
+      tone(t,2.8,220,{type:'triangle',vol:.07,attack:.6,dest:gramo});tone(t+1.4,1.4,233,{type:'triangle',vol:.08,attack:.3,dest:gramo});
+      return (t-ac.currentTime+3)*1000;},
+    wind(){const t=ac.currentTime+chime(ac.currentTime);
+      noise(t,3.2,{freq:500,q:.8,vol:.35,attack:.8,release:1,lfo:.6});
+      noise(t+.2,1.2,{freq:3000,q:2,vol:.12,lfo:12});
+      [1.3,1.45,1.6,2.0].forEach((x,i)=>tone(t+x,i===3?.3:.1,1000,{type:'square',vol:.05}));
+      return (t-ac.currentTime+3.2)*1000;},
+    stadium(){const t=ac.currentTime+chime(ac.currentTime);
+      noise(t,.25,{type:'highpass',freq:300,vol:.9,attack:.001,release:.24});drum(t,.5);
+      noise(t+.3,3.2,{freq:1100,q:.5,vol:.32,attack:.6,release:1.2,lfo:3});
+      return (t-ac.currentTime+3.5)*1000;},
+    calm(){const t=ac.currentTime+chime(ac.currentTime);
+      [[262,330,392],[220,262,330],[175,220,262],[196,247,294]].forEach((c,i)=>c.forEach(f=>tone(t+i*.9,1.6,f,{vol:.08,attack:.2,release:1.6,dest:gramo,wow:true})));
+      vinyl(t,3.6,.18);return (t-ac.currentTime+3.6)*1000;},
+    connect(){const t=ac.currentTime;
+      noise(t,.7,{freq:1800,q:.8,vol:.25,lfo:14,attack:.02,release:.2});tone(t+.05,.15,1400,{type:'square',vol:.05});
+      return 750;},
+    closing(){const t=ac.currentTime;
+      const m=[['E5',2],['D5',1],['C5',3],['A4',2],['G4',1],['E4',3],['F4',2],['A4',1],['G4',2],['E4',1],['D4',3],['C4',6]];
+      const ch=[['C4','E4','G4'],['A3','C4','E4'],['C4','E4','G4'],['F4','A4','C5'],['G3','B3','F4'],['C4','E4','G4'],['C4','E4','G4']];
+      const len=gramophone(t+.2,m,.42,{vol:.15,chords:ch});
+      noise(t+len-.4,3.4,{freq:2200,sweep:500,q:1.2,vol:.25,lfo:7,attack:1,release:1.6});
+      return (len+3.4)*1000;}
+  };
+  function playSfx(name){if(!$('sfxOn').checked||!SFX[name])return Promise.resolve();audio();return wait(SFX[name]());}
+  function crackleStart(){
+    if(!$('crackleOn').checked||crackleSrc)return;audio();
+    const sr=ac.sampleRate,len=sr*4,b=ac.createBuffer(1,len,sr),d=b.getChannelData(0);
+    for(let i=0;i<len;i++){d[i]=(Math.random()*2-1)*.08;if(Math.random()<.0006)d[i]+=(Math.random()<.5?-1:1)*(.4+Math.random()*.6);}
+    crackleSrc=ac.createBufferSource();crackleSrc.buffer=b;crackleSrc.loop=true;
+    const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=2200;f.Q.value=.5;
+    crackleGain=ac.createGain();crackleGain.gain.value=.22;
+    crackleSrc.connect(f).connect(crackleGain).connect(master);crackleSrc.start();
+  }
+  function crackleStop(){if(crackleSrc){try{crackleSrc.stop();}catch(e){}crackleSrc=null;crackleGain=null;}}
+  function crackleMute(m){if(crackleGain)crackleGain.gain.value=m?0:.22;}
+  $('crackleOn').onchange=e=>{if(!e.target.checked)crackleStop();else if(playing){crackleStart();crackleMute(paused);}};
+
+  // ---------- player ----------
+  let run=0,paused=false,playing=false;
+  const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  function speak(item){
+    return new Promise(res=>{
+      if(!synth){res();return;}
+      const u=new SpeechSynthesisUtterance(item.text);
+      u.lang='ko-KR';
+      const v=item.who===H?hostVoice:repVoice;
+      if(v){u.voice=v;u.lang=v.lang;}
+      const base=+$('rate').value*RATE_SCALE;
+      const distinct=hostVoice&&repVoice;
+      if(item.who===H){u.rate=base*0.82*HOST_SPEED;u.pitch=0.95;}
+      else{u.rate=base*1.15;u.pitch=distinct?1.05:1.35;}
+      let done=false;const fin=()=>{if(!done){done=true;clearTimeout(guard);res();}};
+      u.onend=u.onerror=fin;
+      const guard=setTimeout(fin,Math.max(7000,item.text.length*320/base));
+      synth.speak(u);
+    });
+  }
+  function highlight(i){document.querySelectorAll('.line.now').forEach(e=>e.classList.remove('now'));
+    if(i==null)return;const el=$('L'+i);el.classList.add('now');el.scrollIntoView({block:'center',behavior:'smooth'});}
+  function setUI(on){playing=on;$('playAll').disabled=on;$('pause').disabled=!on;$('stop').disabled=!on;$('spk').classList.toggle('on',on);}
+  async function holdIfPaused(token){while(paused&&token===run)await wait(150);}
+  // TV 화면의 채널 바꾸기 (채널이 바뀌면 대본은 다시 숨김)
+  function castCh(ci){if(state.ch!==ci||!state.on)setState({on:true,ch:ci,script:false,scroll:0,line:null});}
+  async function start(idx,onlyChannel){
+    stop();const token=++run;setUI(true);audio();crackleStart();
+    const startCh=flat[idx].ci;let prevCh=flat[idx].li!==0?startCh:-1;
+    castCh(startCh);
+    for(let i=idx;i<flat.length;i++){
+      if(token!==run)return;const it=flat[i];
+      if(onlyChannel&&it.ci!==startCh)break;
+      if(it.ci!==prevCh){
+        if(prevCh!==-1&&$('pauseCh').checked&&!onlyChannel){
+          paused=true;crackleMute(true);$('pause').textContent='▶ 다음 채널';setState({sound:false,line:null});
+          $('nowTitle').textContent='⏸ '+SCRIPT[prevCh].title+' 끝 — 다음 채널을 누르세요';$('nowWho').textContent='';
+          await holdIfPaused(token);if(token!==run)return;
+        }
+        prevCh=it.ci;castCh(it.ci);
+        $('nowTitle').textContent='🎵 '+SCRIPT[it.ci].title;$('nowWho').textContent=SCRIPT[it.ci].sfxLabel;highlight(i);
+        setState({sound:true,line:null});
+        await playSfx(SCRIPT[it.ci].sfx);if(token!==run)return;await wait(300);
+      }else if(it.who===R&&flat[i-1]&&flat[i-1].who===H){
+        await playSfx('connect');if(token!==run)return;
+      }
+      await holdIfPaused(token);if(token!==run)return;
+      $('nowTitle').textContent=SCRIPT[it.ci].title;$('nowWho').textContent='🎙 '+it.who;highlight(i);
+      setState({sound:true,line:i});
+      await speak(it);if(token!==run)return;
+      const next=flat[i+1];
+      const endOfCh=!next||next.ci!==it.ci;
+      if(endOfCh&&SCRIPT[it.ci].endSfx){$('nowWho').textContent='🎵 종료 음악';await playSfx(SCRIPT[it.ci].endSfx);if(token!==run)return;}
+      setState({sound:false});
+      await wait(next&&next.who!==it.who?700:(it.who===H?550:180));
+    }
+    if(token===run){crackleStop();setUI(false);highlight(null);setState({sound:false,line:null});
+      $('nowTitle').textContent=onlyChannel?'📻 '+SCRIPT[startCh].title+' 끝':'📻 방송이 끝났습니다';$('nowWho').textContent='';}
+  }
+  function stop(){run++;paused=false;$('pause').textContent='⏸ 일시정지';if(synth)synth.cancel();crackleStop();setUI(false);highlight(null);if(state.sound||state.line!=null)setState({sound:false,line:null});}
+
+  // ---------- 수업 조작판 ----------
+  function selectCh(ci){
+    if(ci<0||ci>=SCRIPT.length)return;
+    if($('autoPlay').checked)start(flat.findIndex(f=>f.ci===ci),true);
+    else{stop();castCh(ci);$('nowTitle').textContent='📺 '+SCRIPT[ci].title;$('nowWho').textContent='(소리 없이 TV에만 표시)';}
+  }
+  $('playAll').onclick=()=>start(0,false);
+  $('bEnd').onclick=()=>{stop();setState({on:false,ch:null,script:false,scroll:0,line:null,sound:false});$('nowTitle').textContent='■ 방송을 종료했습니다';$('nowWho').textContent='';};
+  $('bPrev').onclick=()=>selectCh(state.on&&state.ch!=null?state.ch-1:0);
+  $('bNext').onclick=()=>selectCh(state.on&&state.ch!=null?state.ch+1:0);
+  $('bShow').onclick=()=>setState({script:true,scroll:0});
+  $('bHide').onclick=()=>setState({script:false,scroll:0});
+  $('stop').onclick=()=>{stop();$('nowTitle').textContent='⏹ 소리를 멈췄습니다 (TV 화면은 그대로)';$('nowWho').textContent='';};
+  $('pause').onclick=()=>{
+    if(!paused){paused=true;if(synth)synth.pause();crackleMute(true);$('pause').textContent='▶ 계속';$('spk').classList.remove('on');setState({sound:false});}
+    else{paused=false;if(synth)synth.resume();crackleMute(false);$('pause').textContent='⏸ 일시정지';$('spk').classList.add('on');}
+  };
+  $('sfxVol').oninput=()=>{if(master)master.gain.value=+$('sfxVol').value;};
+  renderPanel();renderStage();
+}
+</script>
+</body>
+</html>
